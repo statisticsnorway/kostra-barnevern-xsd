@@ -1,9 +1,9 @@
 [versions]
 # platform versions
-kotlin-version = "2.4.0"
+kotlin-version = "2.4.21"
 
 # library versions
-jackson-version = "3.3.0"
+jackson-version = "3.3.1"
 jakarta-xml-bind-version = "4.0.6"
 kotest-version = "6.2.7"
 
