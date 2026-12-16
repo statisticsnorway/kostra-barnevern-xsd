@@ -56,7 +56,7 @@ Informasjonen i XSD brukes til å verifisere om hvert element, attributt eller d
 
 
 ## Filbeskrivelse
-Filbeskrivelsen består av en 3-delt [XSD](#xsd). Filene er [KostraBarnevern.xsd](/kostra-barnevern/src/main/resources/KostraBarnevern.xsd), [Avgiver.xsd](/kostra-barnevern/src/main/resources/Avgiver.xsd) og [Individ.xsd](/kostra-barnevern/src/main/resources/Individ.xsd).
+Filbeskrivelsen består av en 3-delt [XSD](#xsd). Filene er [KostraBarnevern.xsd](../src/main/resources/KostraBarnevern.xsd), [Avgiver.xsd](../src/main/resources/Avgiver.xsd) og [Individ.xsd](../src/main/resources/Individ.xsd).
 
 
 ## Variabler fra skjema
