@@ -7,6 +7,7 @@ repositories { mavenCentral() }
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.sonarqube)
+    alias(libs.plugins.shadow)
     jacoco
     `maven-publish`
 }
@@ -40,19 +41,38 @@ configure<KotlinJvmProjectExtension> {
     }
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
-    jvmArgs(
-        "-Xshare:off",
-        "-XX:+EnableDynamicAgentLoading",
-        "-Dkotest.framework.classpath.scanning.autoscan.disable=true"
-    )
+tasks.withType<PublishToMavenRepository>().configureEach {
+    onlyIf {
+        project.hasProperty("enablePublishing")
+    }
 }
 
-tasks.withType<JacocoReport> {
-    dependsOn(tasks.withType<Test>())
-    reports {
-        xml.required.set(true)
+tasks {
+    test {
+        useJUnitPlatform()
+        jvmArgs(
+            "-Xshare:off",
+            "-XX:+EnableDynamicAgentLoading",
+            "-Dkotest.framework.classpath.scanning.autoscan.disable=true"
+        )
+    }
+
+    jacocoTestReport {
+        dependsOn(test)
+        reports {
+            xml.required.set(true)
+        }
+    }
+
+    shadowJar {
+        archiveBaseName.set("kostra-barnevern-xsd")
+        archiveClassifier.set("all")
+        archiveVersion.set("")
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+
+    build {
+        dependsOn(shadowJar, jacocoTestReport)
     }
 }
 
@@ -78,8 +98,3 @@ publishing {
 
 }
 
-tasks.withType<PublishToMavenRepository>().configureEach {
-    onlyIf {
-        project.hasProperty("enablePublishing")
-    }
-}
