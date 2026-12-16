@@ -8,6 +8,7 @@ jakarta-xml-bind-version = "4.0.6"
 kotest-version = "6.2.7"
 
 # plugin versions
+shadow-plugin-version = "9.6.1"
 sonarqube-version = "7.6.0.18749"
 
 [libraries]
@@ -26,4 +27,5 @@ kotest-runner-junit5-jvm = { group = "io.kotest", name = "kotest-runner-junit5-j
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin-version" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow-plugin-version" }
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube-version" }
