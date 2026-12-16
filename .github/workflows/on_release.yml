@@ -12,10 +12,8 @@ jobs:
       id-token: write
     uses: ./.github/workflows/build-template.yml
     secrets:
-      GAR_PROJECT_NUMBER: ${{ secrets.GAR_PROJECT_NUMBER }}
-      GAR_PROJECT_ID: ${{ secrets.GAR_PROJECT_ID }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
       gradle-targets: build shadowJar
       gradle-args: -Pversion=${{github.ref_name}}
-      # publish-kostra-barnevern: true # wait with this until we have a proper artifact registry
+      publish-kostra-barnevern: true

@@ -2,10 +2,6 @@ name: Run checks
 
 on:
   push:
-    branches:
-      - master
-
-  pull_request:
 
 jobs:
   build:
@@ -14,8 +10,6 @@ jobs:
       id-token: write
     uses: ./.github/workflows/build-template.yml
     secrets:
-      GAR_PROJECT_NUMBER: ${{ secrets.GAR_PROJECT_NUMBER }}
-      GAR_PROJECT_ID: ${{ secrets.GAR_PROJECT_ID }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
       gradle-targets: build

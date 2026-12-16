@@ -8,38 +8,14 @@ updates:
       timezone: Europe/Oslo
     open-pull-requests-limit: 30
     groups:
-      micronaut:
+      jackson:
         patterns:
-          - "io.micronaut*"
-      kotlin:
-        patterns:
-          - "org.jetbrains.kotlin*"
-          - "org.jetbrains.kotlinx*"
-          - "com.google.devtools.ksp"
+          - "tools.jackson*"
       testing:
         patterns:
-          - "org.testcontainers*"
-          - "org.mockito*"
-          - "io.mockk*"
-          - "io.rest-assured*"
+          - "io.kotest*"
           - "org.assertj*"
           - "org.junit*"
-
-  - package-ecosystem: npm
-    versioning-strategy: increase
-    directory: "/web-frontend"
-    schedule:
-      interval: weekly
-      time: "03:00"
-      timezone: Europe/Oslo
-    open-pull-requests-limit: 30
-    groups:
-      frontend-dependencies:
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -52,22 +28,3 @@ updates:
       github-actions-dependencies:
         patterns:
           - "*"
-
-  - package-ecosystem: docker
-    directories:
-      - "/.nais"
-      - "/altinn-api"
-      - "/web"
-    schedule:
-      # Weekly: base images are pinned by digest, so OS security fixes only arrive via these PRs
-      interval: weekly
-      time: "03:00"
-      timezone: Europe/Oslo
-    groups:
-      # One PR per image across all directories. Both apps share the distroless base image, and
-      # Trivy scans both Dockerfiles, so per-directory PRs each fail on the app they don't bump.
-      docker-images:
-        group-by: dependency-name
-        patterns:
-          - "*"
-    open-pull-requests-limit: 10

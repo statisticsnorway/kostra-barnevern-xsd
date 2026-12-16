@@ -14,17 +14,13 @@ on:
         default: ""
         type: string
 
-#      publish-kostra-barnevern:
-#        description: "Publish artifact to Google Artifact Registry"
-#        required: false
-#        default: false
-#        type: boolean
+      publish-kostra-barnevern:
+        description: "Publish artifact to GitHub Packages"
+        required: false
+        default: false
+        type: boolean
 
     secrets:
-      GAR_PROJECT_NUMBER:
-        required: false
-      GAR_PROJECT_ID:
-        required: false
       SONAR_TOKEN:
         required: false
 
@@ -37,6 +33,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      packages: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout #  v6.0.0
@@ -44,71 +41,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Restore main Gradle cache
-        if: github.ref == 'refs/heads/master'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            ~/.gradle/tmp
-          key: gradle-main-${{ hashFiles('**/*.gradle*', '**/gradle/libs.versions.toml', '**/gradle-wrapper.properties') }}
-
-      - name: Restore PR Gradle cache
-        if: github.event_name == 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            ~/.gradle/tmp
-          key: gradle-pr-${{ github.event.pull_request.number }}-${{ hashFiles('**/*.gradle*', '**/gradle/libs.versions.toml', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-pr-${{ github.event.pull_request.number }}-
-            gradle-main-
-
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           java-version: '25'
           distribution: 'temurin'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '20.19.6'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v5.0.0
-        with:
-          cache-read-only: false
-
-      - name: Build frontend
-        run: cd web-frontend && npm ci --ignore-scripts && npm run build
+          cache-dependency-path: |
+            **/*.gradle*
+            gradle/libs.versions.toml
+            gradle/wrapper/gradle-wrapper.properties
 
       - name: Build with Gradle
         run: |
           ./gradlew ${{ inputs.gradle-targets }} ${{ inputs.gradle-args }} ${{ env.SONAR_TARGETS }} \
-          --no-daemon --parallel --build-cache --info --stacktrace
+          --no-daemon --build-cache --info --parallel --stacktrace
 
-#      - id: "auth"
-#        name: Authenticate to Google Cloud
-#        if: ${{ inputs.publish-kostra-barnevern }}
-#        uses: "google-github-actions/auth@v2.1.7"
-#        with:
-#          workload_identity_provider: "projects/${{ secrets.GAR_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/gh-actions/providers/gh-actions"
-#          service_account: "gh-actions-kostra@${{ secrets.GAR_PROJECT_ID }}.iam.gserviceaccount.com"
-#          token_format: "access_token"
-#
-#      - name: Deploy artifact to Google artifact registry
-#        if: ${{ inputs.publish-kostra-barnevern }}
-#        run: ./gradlew -p kostra-barnevern -Pversion=${{github.ref_name}} publishMavenPublicationToMavenRepository --info
-
-      - name: Release
-        if : ${{ contains(inputs.gradle-targets, 'shadowJar') }}
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v2.4.1
-        with:
-          files: |
-            ./konsoll/build/libs/kostra-kontrollprogram-${{github.ref_name}}-all.jar
-            ./web/build/libs/kostra-kontrollprogram-web-${{github.ref_name}}-all.jar
+      - name: Deploy artifact to Github Packages
+        if: ${{ inputs.publish-kostra-barnevern }}
+        run: |
+          ./gradlew publishGprPublicationToGitHubPackagesRepository -PenablePublishing \
+          --no-daemon --build-cache --info
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

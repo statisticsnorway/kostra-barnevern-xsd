@@ -1,1 +1,0 @@
-Main-Class: no.ssb.kostra.altinn.ApplicationKt

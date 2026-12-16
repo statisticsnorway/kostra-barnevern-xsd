@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="ISO-8859-1"?>
-<Barnevern>
-    <Avgiver Versjon="0001" Kommunenummer="0000" Kommunenavn=" " Organisasjonsnummer="000000000"/>
-    <Individ Saksbehandler="Siri Saksbehandlersen" Avslutta3112="2" StartDato="2019-01-20" Id="I4" Journalnummer="J4"
-             Fodselsnummer="02011088123">
-        <Plan StartDato="2020-02-02" Id="P6" Plantype="1"/>
-    </Individ>
-</Barnevern>

@@ -8,102 +8,78 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.sonarqube)
     jacoco
+    `maven-publish`
 }
 
 dependencies {
-    implementation(project(":kostra-kontroller"))
-    implementation(libs.jackson.dataformat.yaml)
+    implementation(enforcedPlatform(libs.jackson.bom))
 
-    compileOnly(libs.micronaut.serde.jackson)
+    api(libs.jackson.dataformat.xml)
+    api(libs.jackson.dataformat.yaml)
+    api(libs.jackson.datatype.jsr310)
+    api(libs.jackson.jakarta.rs.xml.provider)
+    api(libs.jackson.module.jakarta.xmlbind.annotations)
+    api(libs.jackson.module.kotlin)
+    api(libs.jaxb.api)
 
-    testImplementation(libs.assertj.core)
+    testImplementation(libs.kotest.runner.junit5.jvm)
 }
 
 sonarqube {
     properties {
         property("sonar.organization", "statisticsnorway")
-        property("sonar.projectKey", "statisticsnorway_kostra-kontrollprogram-parent")
+        property("sonar.projectKey", "statisticsnorway_kostra-barnevern-xsd")
         property("sonar.host.url", "https://sonarcloud.io")
-        property(
-            "sonar.exclusions",
-            """
-            **/Application.kt,
-            **/ApiController.kt
-            **/node_modules/**/*,
-            **/KostraRecordExtensionsGenerics.kt,
-            **/KostraKontrollprogramCommand.kt,
-            **/MappingToConsoleAppExtensions.kt,
-            **/kostra/barnevern/**/*,
-            **/gradletask/**/*
-            """.trimIndent(),
-        )
     }
 }
 
-val localLibs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+configure<KotlinJvmProjectExtension> {
+    jvmToolchain(25)
+    compilerOptions {
+        freeCompilerArgs.add("-Xjsr305=strict")
+    }
+}
 
-allprojects {
-    configurations.configureEach {
-        resolutionStrategy.eachDependency {
-            if (requested.group == "ognl" && requested.name == "ognl") {
-                useVersion("3.4.13")
-                because("Fix known issues in ognl:ognl:3.3.4")
+tasks.withType<Test> {
+    useJUnitPlatform()
+    jvmArgs(
+        "-Xshare:off",
+        "-XX:+EnableDynamicAgentLoading",
+        "-Dkotest.framework.classpath.scanning.autoscan.disable=true"
+    )
+}
+
+tasks.withType<JacocoReport> {
+    dependsOn(tasks.withType<Test>())
+    reports {
+        xml.required.set(true)
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("gpr") {
+            groupId = "no.ssb.kostra"
+            artifactId = "kostra-barnevern"
+            version = project.findProperty("version") as String? ?: "LOCAL-SNAPSHOT"
+            from(components["java"])
+        }
+    }
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/${System.getenv("GITHUB_REPOSITORY")}")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
             }
         }
     }
 
-    if (name != "kostra-kontrollprogram-web-frontend") {
-        repositories { mavenCentral() }
+}
 
-        apply(plugin = "org.jetbrains.kotlin.jvm")
-        apply(plugin = "jacoco")
-
-        configure<KotlinJvmProjectExtension> {
-            jvmToolchain(25)
-            compilerOptions {
-                freeCompilerArgs
-                    .addAll(
-                        "-Xjsr305=strict"
-                    )
-            }
-        }
-
-        tasks.withType<Test> {
-            useJUnitPlatform()
-            jvmArgs(
-                "-Xshare:off",
-                "-XX:+EnableDynamicAgentLoading",
-                "-Dkotest.framework.classpath.scanning.autoscan.disable=true"
-            )
-        }
-
-        tasks.withType<JacocoReport> {
-            dependsOn(tasks.withType<Test>())
-            reports {
-                xml.required.set(true)
-            }
-        }
-
-        dependencies {
-            implementation(enforcedPlatform(localLibs.findLibrary("netty.bom").get()))
-            implementation(enforcedPlatform(localLibs.findLibrary("jackson.bom").get()))
-            testImplementation(localLibs.findLibrary("kotest.runner.junit5.jvm").get())
-            testImplementation(localLibs.findLibrary("kotest.assertions.core.jvm").get())
-            testImplementation(localLibs.findLibrary("mockk.jvm").get())
-        }
+tasks.withType<PublishToMavenRepository>().configureEach {
+    onlyIf {
+        project.hasProperty("enablePublishing")
     }
 }
-tasks.register<gradletask.GenerateResourcesAndDocsTask>("generateMarkdownFromFileDescriptions") {
-    group = "documentation"
-    description = "Generates Markdown files from YAML in file_description_templates"
-
-    inputBaseDir.set(layout.projectDirectory.dir("buildSrc/src/main/resources"))
-    specsOutputDir.set(layout.projectDirectory.dir("kravspesifikasjon"))
-    resourcesOutputDir.set(layout.projectDirectory.dir("kontroller/src/main/resources"))
-}
-
-//project(":kostra-kontroller") {
-//    tasks.named<ProcessResources>("processResources") {
-//        dependsOn(rootProject.tasks.named("generateMarkdownFromFileDescriptions"))
-//    }
-//}
