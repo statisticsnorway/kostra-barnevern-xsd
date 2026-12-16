@@ -59,7 +59,7 @@ jobs:
       - name: Deploy artifact to Github Packages
         if: ${{ inputs.publish-kostra-barnevern }}
         run: |
-          ./gradlew publishGprPublicationToGitHubPackagesRepository ${{ inputs.gradle-args }} -PenablePublishing \
+          ./gradlew publishGprPublicationToGitHubPackagesRepository -PenablePublishing \
           --no-daemon --build-cache --info
         env:
           GITHUB_ACTOR: ${{ github.actor }}
