@@ -46,6 +46,7 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
+          cache: 'gradle'
           cache-dependency-path: |
             **/*.gradle*
             gradle/libs.versions.toml
@@ -59,7 +60,7 @@ jobs:
       - name: Deploy artifact to Github Packages
         if: ${{ inputs.publish-kostra-barnevern }}
         run: |
-          ./gradlew publishGprPublicationToGitHubPackagesRepository -PenablePublishing \
+          ./gradlew publishMavenPublicationToGitHubPackagesRepository -PenablePublishing \
           --no-daemon --build-cache --info
         env:
           GITHUB_ACTOR: ${{ github.actor }}
