@@ -13,11 +13,10 @@ plugins {
 }
 
 dependencies {
-    implementation(enforcedPlatform(libs.jackson.bom))
+    implementation(platform(libs.jackson.bom))
 
     api(libs.jackson.dataformat.xml)
     api(libs.jackson.dataformat.yaml)
-    api(libs.jackson.datatype.jsr310)
     api(libs.jackson.jakarta.rs.xml.provider)
     api(libs.jackson.module.jakarta.xmlbind.annotations)
     api(libs.jackson.module.kotlin)
