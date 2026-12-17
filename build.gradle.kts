@@ -78,10 +78,10 @@ tasks {
 
 publishing {
     publications {
-        create<MavenPublication>("gpr") {
+        create<MavenPublication>("maven") {
             groupId = "no.ssb.kostra"
-            artifactId = "kostra-barnevern"
-            version = project.findProperty("version") as String? ?: "LOCAL-SNAPSHOT"
+            artifactId = rootProject.name
+            version = rootProject.version.toString()
             from(components["java"])
         }
     }
