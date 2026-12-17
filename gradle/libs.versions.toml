@@ -15,7 +15,6 @@ sonarqube-version = "7.6.0.18749"
 jackson-bom = { group = "tools.jackson", name = "jackson-bom", version.ref = "jackson-version" }
 jackson-dataformat-xml = { group = "tools.jackson.dataformat", name = "jackson-dataformat-xml" }
 jackson-dataformat-yaml = { group = "tools.jackson.dataformat", name = "jackson-dataformat-yaml" }
-jackson-datatype-jsr310 = { group = "tools.jackson.datatype", name = "jackson-datatype-jsr310", version = "3.0.0-rc2" }
 jackson-module-kotlin = { group = "tools.jackson.module", name = "jackson-module-kotlin" }
 jackson-jakarta-rs-xml-provider = { group = "tools.jackson.jakarta.rs", name = "jackson-jakarta-rs-xml-provider" }
 jackson-module-jakarta-xmlbind-annotations = { group = "tools.jackson.module", name = "jackson-module-jakarta-xmlbind-annotations" }
