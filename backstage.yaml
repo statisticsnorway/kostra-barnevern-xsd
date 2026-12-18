@@ -1,0 +1,22 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kostra-barnevern-xsd
+  title: Kostra Barnevern XSD
+  description: |
+    Library for Child Welfare Data in Kostra.
+  tags:
+    - kostra
+    - kontrollprogram
+  annotations:
+    github.com/project-slug: statisticsnorway/kostra-barnevern-xsd
+  links:
+    - url: https://github.com/statisticsnorway/dftjen-github-reports/blob/reports/reports/kostra_report.md
+      title: Vulnerability report
+      icon: dashboard
+spec:
+  type: library
+  system: Kostra-reporting
+  owner: dftjen-developers
+  domain: Datafangst
+  lifecycle: production
